@@ -1,0 +1,105 @@
+name: s3diff_best
+
+data:
+  root: ./data/paired
+  dataset_name: PathologySR
+  id_col: case_submitter_id
+  case_id_mode: auto
+  allow_missing_clinical: true
+  default_time: 1.0
+  default_event: 0
+  require_done: true
+  require_anchors: true
+  batch_size: 1
+  train_ratio: 0.70
+  val_ratio: 0.10
+  test_ratio: 0.20
+  patch_num: 300
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  seed: 2025
+
+anchors:
+  generate_before_train: true
+  root: ./data/paired/disc_maps
+  sam_checkpoint: ./weights/sam_vit_b_01ec64.pth
+  model_type: vit_b
+  device: cuda
+  max_items: -1
+  overwrite: false
+  log_every: 50
+
+sr:
+  pretrained_sd15: runwayml/stable-diffusion-v1-5
+  hf_endpoint: ""
+  hf_local_files_only: false
+  sd_variant: fp16
+  sd_use_safetensors: true
+  token: null
+  output_dir: ./outputs/s3diff_best
+  device: cuda
+  mixed_precision: fp16
+  lr: 3.0e-6
+  train_steps: 60000
+  grad_accum: 2
+  save_every: 1000
+  save_full_ckpt: true
+  resume_ckpt: ""
+  val_every: 1000
+  val_batches: 8
+  val_vis_keep: 8
+  sample_steps: 30
+  best_metric: LPIPS_raw
+  best_mode: min
+  allow_control_fallback: false
+
+  vfm:
+    name: dinov3
+    variant: dinov3_vitb16_lvd1689m
+    backend: dinov3_hub
+    repo_dir: ./third_party/dinov3
+    local_dir: ./weights/dinov3_vitb16_pretrain_lvd1689m-73cec8be.pth
+    pretrained: true
+    image_size: 256
+    patch_size: 16
+    num_prefix_tokens: 5
+    control_mode: energy_edge_gray
+    normalize: true
+    unfreeze_last_blocks: 1
+    warmup_steps: 0
+    lr: 6.0e-7
+
+  loss_mode: s3_final
+  ssa_disc_scale: 1.0
+  ssa_w_min: 1.0
+  ssa_w_max: 1.8
+  ssa_w_gamma: 0.7
+  ssa_disc_smooth_ksize: 7
+  ssa_warmup_steps: 500
+  ssa_ramp_steps: 2500
+  ssa_alpha_up: 0.65
+  image_loss_weight: 0.12
+  image_l1_weight: 0.70
+  image_grad_weight: 0.90
+  image_color_weight: 0.05
+  image_perceptual_weight: 0.35
+  image_perceptual_size: 512
+  semantic_energy_weight: 0.04
+  image_disc_scale: 1.20
+  image_loss_warmup_steps: 0
+  image_color_ksize: 17
+
+  init_from_lr_latent: true
+  lr_latent_strength: 0.20
+  enable_frequency_consistency: true
+  output_refine_mode: lr_hf_cascade
+  freq_lowpass_ksize: 5
+  freq_highpass_scale: 2.10
+  freq_lowmix_alpha: 0.00
+  cascade_lowpass_ksize: 7
+  cascade_highpass_scale: 1.15
+  cascade_highpass_clip: 0.12
+  cascade_highpass_clip_mode: hard
+  enable_color_correction: false

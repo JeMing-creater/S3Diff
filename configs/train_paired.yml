@@ -1,0 +1,15 @@
+extends: base_best.yml
+name: s3diff_paired
+
+data:
+  root: ./data/paired
+  dataset_name: PairedPathology
+  allow_missing_clinical: true
+  case_id_mode: auto
+
+anchors:
+  root: ./data/paired/disc_maps
+
+sr:
+  output_dir: ./outputs/s3diff_paired
+

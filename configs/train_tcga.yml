@@ -1,0 +1,50 @@
+extends: base_best.yml
+name: s3diff_tcga
+
+data:
+  root: ./data/tcga
+  dataset_name: TCGA
+  allow_missing_clinical: false
+  case_id_mode: auto
+
+anchors:
+  root: ./data/tcga/disc_maps
+
+sr:
+  output_dir: ./outputs/s3diff_tcga
+
+tcga:
+  patch_size: 512
+  step_size: 512
+  patch_level: 0
+  down_scale: 4
+  min_tissue_ratio: 0.80
+  datasets:
+    TCGA-LUAD:
+      root: ./raw/TCGA-LUAD
+      slide_dir: img
+      clam_dir: clam_results
+      clinical_path: clinical.tsv
+      choose_WSI: 50
+      id_col: case_submitter_id
+      case_id_mode: tcga
+      slide_exts: [.svs]
+    TCGA-KIRC:
+      root: ./raw/TCGA-KIRC
+      slide_dir: img
+      clam_dir: clam_results
+      clinical_path: clinical.tsv
+      choose_WSI: 50
+      id_col: case_submitter_id
+      case_id_mode: tcga
+      slide_exts: [.svs]
+    TCGA-LIHC:
+      root: ./raw/TCGA-LIHC
+      slide_dir: img
+      clam_dir: clam_results
+      clinical_path: clinical.tsv
+      choose_WSI: 50
+      id_col: case_submitter_id
+      case_id_mode: tcga
+      slide_exts: [.svs]
+
