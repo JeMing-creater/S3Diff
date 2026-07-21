@@ -88,3 +88,29 @@ checkpoints/best/
 The external Stable Diffusion, DINOv3, and SAM base checkpoints are not copied
 into S3-Diff checkpoints.
 
+## SurGen external validation
+
+SurGen is held completely outside TCGA training and checkpoint selection. The
+external protocol freezes the best checkpoint trained on TCGA-LUAD,
+TCGA-KIRC, and TCGA-LIHC, then performs LR-only inference on all available
+SurGen slides. No SurGen fine-tuning, SAM preprocessing, clinical metadata, or
+HR-guided generation is permitted.
+
+```bash
+python scripts/evaluate_external.py \
+  --config configs/eval_surgen_external.yml \
+  --checkpoint outputs/s3diff_tcga/checkpoints/best \
+  --dry-run
+
+python scripts/evaluate_external.py \
+  --config configs/eval_surgen_external.yml \
+  --checkpoint outputs/s3diff_tcga/checkpoints/best
+```
+
+The default selection uses up to 300 sorted paired patches per slide with seed
+2025, 30 DDPM steps, LR-latent strength 0.20, and the released cascade-clip
+refinement. Outputs include `selection.json`, per-patch metrics, per-slide
+metrics, patch-micro averages, and equal-slide macro averages. Bicubic is
+evaluated on the exact same patch set. Newly trained checkpoints record their
+training datasets in `meta.json`; the external evaluator rejects checkpoints
+whose path or metadata indicates SurGen training.

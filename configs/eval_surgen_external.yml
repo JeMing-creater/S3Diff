@@ -1,0 +1,26 @@
+extends: base_best.yml
+name: s3diff_surgen_external
+
+data:
+  root: ./data/surgen
+  dataset_name: SurGen
+  allow_missing_clinical: true
+  case_id_mode: slide_id
+  require_done: true
+  require_anchors: false
+
+anchors:
+  generate_before_train: false
+  root: ./data/surgen/disc_maps
+
+sr:
+  output_dir: ./outputs/surgen_external
+
+external_validation:
+  checkpoint: ./outputs/s3diff_tcga/checkpoints/best
+  output_dir: ./outputs/surgen_external
+  max_patches_per_slide: 300
+  selection: sorted
+  sample_steps: 30
+  seed: 2025
+  max_shift: 4

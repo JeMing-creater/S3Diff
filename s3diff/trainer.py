@@ -26,6 +26,7 @@ class SRTrainConfig:
     # -------------------------
     output_dir: str = "./outputs"
     checkpoint: str = "s3diff"
+    training_datasets: str = ""
     device: str = "cuda"
     seed: int = 42
 
@@ -870,6 +871,7 @@ class DiffusionSRControlNetTrainer:
             "best_mode": str(getattr(self, "best_mode", "max")),
             "best_score": float(getattr(self, "best_score", getattr(self, "best_psnr", 0.0))),
             "best_step": int(getattr(self, "best_step", 0)),
+            "training_datasets": str(getattr(self.cfg, "training_datasets", "")),
             "optimizer": self.optimizer.state_dict() if getattr(self, "optimizer", None) is not None else None,
             "scaler": self.scaler.state_dict() if getattr(self, "scaler", None) is not None else None,
         }
@@ -896,6 +898,7 @@ class DiffusionSRControlNetTrainer:
             "best_score": float(getattr(self, "best_score", getattr(self, "best_psnr", 0.0))),
             "best_step": int(getattr(self, "best_step", 0)),
             "output_dir": str(getattr(self.cfg, "output_dir", "")),
+            "training_datasets": str(getattr(self.cfg, "training_datasets", "")),
             "note": "overwrite checkpoint (only keep latest/best)",
         }
         with open(os.path.join(tmp_dir, "meta.json"), "w", encoding="utf-8") as f:

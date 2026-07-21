@@ -110,6 +110,10 @@ def build_trainer_config(
     data = data_section(config)
     kwargs.setdefault("seed", int(data.get("seed", 2025)))
     kwargs.setdefault("checkpoint", str(config.get("name", "s3diff")))
+    training_datasets = data.get("training_datasets", data.get("dataset_name", ""))
+    if isinstance(training_datasets, (list, tuple)):
+        training_datasets = ",".join(str(item) for item in training_datasets)
+    kwargs.setdefault("training_datasets", str(training_datasets))
     token = kwargs.get("token")
     if token in {None, "", "null", "none"}:
         kwargs["token"] = os.environ.get("HF_TOKEN") or None

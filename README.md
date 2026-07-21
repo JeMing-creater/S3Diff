@@ -79,13 +79,13 @@ python scripts/generate_anchors.py --config configs/train_tcga.yml
 
 ```bash
 python scripts/train.py --config configs/train_tcga.yml
-python scripts/train.py --config configs/train_surgen.yml
 python scripts/train.py --config configs/train_paired.yml
 ```
 
 Use `--dry-run data` to validate case splits and anchor coverage without loading
 the diffusion models. Checkpoints are written to `checkpoints/latest` and
-`checkpoints/best`; the best checkpoint minimizes raw LPIPS.
+`checkpoints/best`; the best checkpoint minimizes raw LPIPS. SurGen is reserved
+for external validation and must not be passed to the training entry point.
 
 ## Inference and evaluation
 
@@ -109,6 +109,21 @@ python scripts/evaluate.py \
   --output outputs/evaluation
 ```
 
+The formal SurGen external-validation entry point loads the TCGA-trained best
+checkpoint without fine-tuning. It evaluates every SurGen slide with at most
+300 sorted paired patches per slide and reports both patch-micro and slide-macro
+metrics:
+
+```bash
+python scripts/evaluate_external.py \
+  --config configs/eval_surgen_external.yml \
+  --checkpoint outputs/s3diff_tcga/checkpoints/best
+```
+
+Use `--dry-run` first to record slide and pair coverage without loading any
+model. During external inference, only SurGen LR patches enter S3-Diff; HR
+patches are opened after generation solely for metric computation.
+
 ## Reference configuration
 
 The released cascade-clip configuration was checked on a fixed 150-patch
@@ -129,4 +144,3 @@ inference settings are listed in
 Project code is released under the MIT License. Stable Diffusion v1.5, DINOv3,
 SAM, CLAM, and their checkpoints retain their original licenses. No patient
 data or pretrained checkpoints are included in this repository.
-

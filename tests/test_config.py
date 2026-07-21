@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_best_config_inheritance() -> None:
     config = load_config(ROOT / "configs" / "train_tcga.yml")
     assert config["data"]["root"] == "./data/tcga"
+    assert config["data"]["training_datasets"] == ["TCGA-LUAD", "TCGA-KIRC", "TCGA-LIHC"]
     assert config["sr"]["vfm"]["name"] == "dinov3"
     assert config["sr"]["vfm"]["unfreeze_last_blocks"] == 1
     assert config["sr"]["lr"] == 3.0e-6

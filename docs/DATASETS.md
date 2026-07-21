@@ -22,8 +22,9 @@ files use the same stem with a `.pt` extension.
 
 ## Clinical metadata
 
-`clinical.tsv` is optional for generic and SurGen data. When present, it uses
-one row per case and the following columns:
+`clinical.tsv` is optional for generic data and is not required for SurGen
+external validation. When present for training data, it uses one row per case
+and the following columns:
 
 | Column | Meaning |
 |---|---|
@@ -37,9 +38,16 @@ threshold for observed short-survival cases. Without metadata, the risk value
 defaults to zero and the base SAM schedule is used. Clinical data never enters
 inference.
 
-## SurGen and generic patches
+## SurGen external validation
 
-Use the same command for paired SurGen images or another paired patch dataset:
+SurGen is treated as an external paired-PNG dataset. It does not contribute to
+training, checkpoint selection, SAM anchor generation, or hyperparameter
+tuning. The released protocol consumes all available slides, selects at most
+300 lexicographically sorted LR/HR pairs from each slide, and evaluates the
+frozen TCGA-trained checkpoint. This preserves the original per-slide patch
+cap while removing the old 70/10/20 SurGen training split.
+
+Prepare exported SurGen pairs with:
 
 ```bash
 python scripts/prepare_paired.py \
@@ -48,12 +56,30 @@ python scripts/prepare_paired.py \
   --output data/surgen
 ```
 
+No `clinical.tsv` or `disc_maps` directory is needed. Validate pair coverage
+before GPU inference:
+
+```bash
+python scripts/evaluate_external.py \
+  --config configs/eval_surgen_external.yml \
+  --dry-run
+```
+
+The protocol reports patch-weighted micro averages, equal-slide macro
+averages, and per-slide metrics. HR patches are evaluation references only.
+
+## Generic paired patches
+
+Use the same preparation command for another paired patch dataset and select
+`configs/train_paired.yml` only when that dataset is intentionally part of a
+separate training experiment.
+
 Accepted input layouts are flat images, `<slide>/<patch>`, and
 `<case>/<slide>/<patch>`. Flat images are placed under a `default` slide. The
 default behavior rejects unexpected image sizes. Add `--resize-mode fit` only
 when center-crop resizing is part of the intended preprocessing protocol.
 
-For HR-only data, omit `--lr-root`:
+For generic HR-only data, omit `--lr-root`:
 
 ```bash
 python scripts/prepare_paired.py \
@@ -99,4 +125,3 @@ from `.PROGRESS` files.
 Anchor generation is offline and requires HR data. Training requires complete
 anchor coverage by default, whereas inference uses neither SAM, HR images, nor
 clinical metadata.
-

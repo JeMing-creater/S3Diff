@@ -4,6 +4,7 @@ name: s3diff_tcga
 data:
   root: ./data/tcga
   dataset_name: TCGA
+  training_datasets: [TCGA-LUAD, TCGA-KIRC, TCGA-LIHC]
   allow_missing_clinical: false
   case_id_mode: auto
 
@@ -47,4 +48,3 @@ tcga:
       id_col: case_submitter_id
       case_id_mode: tcga
       slide_exts: [.svs]
-
